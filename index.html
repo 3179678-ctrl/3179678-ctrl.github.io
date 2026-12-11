@@ -2,229 +2,1399 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>WEB3智能助手</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BSC多功能批量工具 · 归集/转账/查询（完整版）</title>
     <style>
-        html {
-            max-width: 1024px;
-            margin: 0 auto;
-            height: 100vh;
-            overflow-x: hidden;
-        }
-        body {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-        .gradient-bg {
-            background: linear-gradient(135deg, #5b6ef5 0%, #8044c5 100%);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
-        .nav-item {
-            transition: all 0.3s ease;
-            flex: 1;
-            cursor: pointer;
-        }
-        .nav-item.active {
-            color: #4f46e5;
-        }
-        .nav-item.active .nav-icon {
-            transform: translateY(-5px) scale(1.1);
-        }
-        .nav-icon {
-            transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
-        }
-        .nav-indicator {
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-            background-color: transparent;
-        }
-        .nav-item.active .nav-indicator {
-            width: 20px;
-            background-color: #4f46e5;
-            border-radius: 2px;
-        }
-        /* 关键修复：允许容器滚动 */
-        .iframe-container {
-            flex: 1;
-            position: relative;
-            overflow-y: auto; /* 允许垂直滚动 */
-            margin-bottom: 64px;
-            -webkit-overflow-scrolling: touch; /* 优化移动端滚动体验 */
-        }
-        iframe {
-            transition: opacity 0.3s ease, transform 0.3s ease;
-            width: 100%;
-            min-height: 100%; /* 使用最小高度而非固定高度 */
-            border: none;
-        }
-        iframe:not(.active) {
-            display: none; /* 非激活状态直接隐藏，避免影响滚动 */
-        }
-        .nav-item:hover {
-            color: #4f46e5;
-        }
-        .nav-item:hover .nav-icon {
-            transform: translateY(-3px);
-        }
-        nav {
-            height: 64px;
-            display: flex;
-            align-items: center;
-        }
-        @media (max-width: 480px) {
-            .nav-icon i {
-                font-size: 1.1rem;
-            }
-            .nav-item span {
-                font-size: 0.65rem;
-            }
-            .iframe-container {
-                margin-bottom: 56px;
-            }
-            nav {
-                height: 56px;
-            }
-        }
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 20px auto; padding: 0 20px; background: #f5f5f5; }
+        .container { padding: 25px; border: 1px solid #ccc; border-radius: 12px; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: #333; }
+        input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; transition: border 0.2s; }
+        input:focus, textarea:focus { border-color: #007bff; outline: none; }
+        textarea { height: 150px; resize: vertical; font-family: monospace; }
+        button { padding: 12px 28px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: 600; transition: background 0.2s, transform 0.1s; margin-right: 10px; margin-bottom: 5px; }
+        button:hover { background: #0056b3; }
+        button:active { transform: scale(0.98); }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .small-btn { padding: 6px 12px; font-size: 13px; }
+        #log { margin-top: 25px; padding: 15px; background: #1e1e2f; color: #d4d4d4; border: 1px solid #444; border-radius: 8px; height: 250px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.5; }
+        .warning { color: #c00; font-weight: bold; margin-bottom: 20px; padding: 12px; background: #ffeeee; border-left: 5px solid #c00; border-radius: 6px; }
+        .flex-row { display: flex; gap: 15px; align-items: flex-end; }
+        .flex-row .form-group { flex: 1; }
+        .note { font-size: 12px; color: #666; margin-top: 4px; }
+        hr { border: 1px solid #eee; margin: 20px 0; }
+        .mode-section { border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin: 15px 0; background: #f8f9fa; }
+        .button-group { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+        .query-result { background: #2d2d3a; color: #fff; padding: 10px; border-radius: 6px; margin-top: 10px; max-height: 300px; overflow-y: auto; }
+        .query-result table { width: 100%; border-collapse: collapse; color: #ddd; font-size: 13px; }
+        .query-result th, .query-result td { border: 1px solid #555; padding: 6px; text-align: left; }
+        .query-result th { background: #3a3a4a; }
+        .stats-bar { background: #e9ecef; padding: 10px 15px; border-radius: 8px; margin: 15px 0; display: flex; gap: 30px; font-size: 15px; flex-wrap: wrap; }
+        .stats-bar span { font-weight: 700; color: #007bff; }
+        .failure-panel { border: 1px solid #dc3545; border-radius: 8px; padding: 15px; margin: 15px 0; background: #fff5f5; }
+        .failure-panel h4 { margin-top: 0; color: #dc3545; }
+        .failure-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .failure-table th { background: #f1b0b7; color: #000; padding: 6px; text-align: left; }
+        .failure-table td { padding: 6px; border-bottom: 1px solid #f5c6cb; }
+        .failure-table tr:hover { background: #ffe6e8; }
+        .failure-actions { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     </style>
 </head>
-<body class="bg-gray-50">
-    <header class="gradient-bg text-white">
-        <div class="container mx-auto px-4 py-3">
-            <h2 class="text-xl font-bold text-center">WEB3智能助手</h2>
+<body>
+    <div class="container">
+        <div class="warning">
+            ⚠️ 安全警告：私钥请勿在公共网络/不可信设备使用！本工具仅用于技术学习，资产风险自负！
         </div>
-    </header>
 
-    <main class="iframe-container" id="mainContent">
-        <iframe id="transferFrame" src="02.html" class="active" data-name="批量转账"></iframe>
-        <iframe id="convertFrame" src="06.html" class="" data-name="控制器"></iframe>
-        <iframe id="collectFrame" src="03.html" class="" data-name="ID绑定深度"></iframe>
-        <iframe id="walletGenFrame" src="05.html" class="" data-name="远程控制"></iframe>
-        <iframe id="multiBindFrame" src="01.html" class="" data-name="全能Swap"></iframe>
-        <iframe id="chainToolFrame" src="04.html" class="" data-name="上下连串工具"></iframe>
-    </main>
+        <!-- 模式选择 -->
+        <div class="form-group">
+            <label for="modeSelect">选择功能模式</label>
+            <select id="modeSelect">
+                <option value="collect" selected>批量归集（多个源地址 → 一个目标地址）</option>
+                <option value="transfer">批量转账（一个源地址 → 多个目标地址）</option>
+                <option value="query">批量查询（查询多个地址余额）</option>
+            </select>
+        </div>
 
-    <nav class="fixed bottom-0 left-0 right-0 bg-white shadow-lg border-t border-gray-200 z-50">
-        <div class="container mx-auto w-full">
-            <div class="flex justify-around h-full">
-                <div class="nav-item active py-2 px-1 text-center relative" data-target="transferFrame">
-                    <div class="nav-icon mb-1 relative">
-                        <i class="fas fa-exchange-alt text-xl"></i>
-                        <div class="nav-indicator absolute bottom-0 left-1/2 transform -translate-x-1/2"></div>
-                    </div>
-                    <span class="text-xs">批量转账</span>
-                </div>
-                
-                <div class="nav-item py-2 px-1 text-center text-gray-500 relative" data-target="convertFrame">
-                    <div class="nav-icon mb-1 relative">
-                        <i class="fas fa-calculator text-xl"></i>
-                        <div class="nav-indicator absolute bottom-0 left-1/2 transform -translate-x-1/2"></div>
-                    </div>
-                    <span class="text-xs">单位转换</span>
-                </div>
-                
-                <div class="nav-item py-2 px-1 text-center text-gray-500 relative" data-target="collectFrame">
-                    <div class="nav-icon mb-1 relative">
-                        <i class="fas fa-coins text-xl"></i>
-                        <div class="nav-indicator absolute bottom-0 left-1/2 transform -translate-x-1/2"></div>
-                    </div>
-                    <span class="text-xs">绑定深度</span>
-                </div>
-                
-                <div class="nav-item py-2 px-1 text-center text-gray-500 relative" data-target="walletGenFrame">
-                    <div class="nav-icon mb-1 relative">
-                        <i class="fas fa-wallet text-xl"></i>
-                        <div class="nav-indicator absolute bottom-0 left-1/2 transform -translate-x-1/2"></div>
-                    </div>
-                    <span class="text-xs">远程控制</span>
-                </div>
-                
-                <div class="nav-item py-2 px-1 text-center text-gray-500 relative" data-target="multiBindFrame">
-                    <div class="nav-icon mb-1 relative">
-                        <i class="fas fa-link text-xl"></i>
-                        <div class="nav-indicator absolute bottom-0 left-1/2 transform -translate-x-1/2"></div>
-                    </div>
-                    <span class="text-xs">全能Swap</span>
-                </div>
-                
-                <div class="nav-item py-2 px-1 text-center text-gray-500 relative" data-target="chainToolFrame">
-                    <div class="nav-icon mb-1 relative">
-                        <i class="fas fa-sitemap text-xl"></i>
-                        <div class="nav-indicator absolute bottom-0 left-1/2 transform -translate-x-1/2"></div>
-                    </div>
-                    <span class="text-xs">上下连串</span>
+        <!-- 统计栏（仅在归集/转账时显示） -->
+        <div id="statsBar" class="stats-bar" style="display: none;">
+            <div>✅ 成功: <span id="statsSuccess">0</span></div>
+            <div>❌ 失败: <span id="statsFail">0</span></div>
+            <div>📊 总计: <span id="statsTotal">0</span></div>
+            <div>💰 累计金额: <span id="statsAmount">0</span> <span id="statsTokenSymbol">BNB</span></div>
+        </div>
+
+        <!-- 批量归集界面 -->
+        <div id="collectMode" class="mode-section">
+            <h3>⚙️ 批量归集设置</h3>
+            <div class="form-group">
+                <label for="targetAddressCollect">目标归集地址</label>
+                <input type="text" id="targetAddressCollect" placeholder="例如：0x1234567890abcdef1234567890abcdef12345678">
+            </div>
+            <div class="form-group">
+                <label for="assetTypeCollect">归集类型</label>
+                <select id="assetTypeCollect">
+                    <option value="bnb" selected>BNB（主币）</option>
+                    <option value="token">BEP-20 代币</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tokenContractCollect">代币合约地址（选择代币时必填）</label>
+                <input type="text" id="tokenContractCollect" placeholder="例如：0x55d398326f99059fF775485246999027B3197955" disabled>
+            </div>
+            <!-- 数量模式 -->
+            <div class="form-group">
+                <label for="amountModeCollect">发送数量模式</label>
+                <select id="amountModeCollect">
+                    <option value="all">全部数量</option>
+                    <option value="percent">百分比数量</option>
+                    <option value="random">随机数量</option>
+                    <option value="fixed" selected>固定数量</option>
+                </select>
+            </div>
+            <div id="percentInputCollect" class="amount-input" style="display: none;">
+                <label for="percentValueCollect">百分比 (%) 0-100</label>
+                <input type="number" id="percentValueCollect" value="50" min="0" max="100" step="0.01">
+            </div>
+            <div id="randomInputCollect" class="amount-input" style="display: none;">
+                <div class="flex-row">
+                    <div><label for="randomMinCollect">最小值</label><input type="number" id="randomMinCollect" value="0.01" min="0" step="any"></div>
+                    <div><label for="randomMaxCollect">最大值</label><input type="number" id="randomMaxCollect" value="1.0" min="0" step="any"></div>
                 </div>
             </div>
+            <!-- 归集模式固定金额 -->
+<div id="fixedInputCollect" class="amount-input">
+    <label for="fixedAmountCollect">固定数量</label>
+    <input type="number" id="fixedAmountCollect" value="0.00001" min="0" step="any">
+</div>
         </div>
-    </nav>
 
+        <!-- 批量转账界面 -->
+        <div id="transferMode" class="mode-section" style="display: none;">
+            <h3>⚙️ 批量转账设置（一个源 → 多个目标）</h3>
+            <div class="form-group">
+                <label for="sourcePrivateKey">源地址私钥（一个）</label>
+                <input type="text" id="sourcePrivateKey" placeholder="带0x或不带0x的私钥">
+            </div>
+            <div class="form-group">
+                <label for="targetAddresses">目标地址列表（每行一个地址）</label>
+                <textarea id="targetAddresses" placeholder="例如：
+0x1234567890abcdef1234567890abcdef12345678
+0x234567890abcdef1234567890abcdef1234567890"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="transferAmountMode">金额模式</label>
+                <select id="transferAmountMode">
+                    <option value="fixed" selected>统一金额（每个目标转相同数量）</option>
+                    <option value="custom">自定义金额（每行：地址,金额）</option>
+                </select>
+            </div>
+            <div id="fixedAmountDiv">
+                <!-- 转账模式固定金额 -->
+<div class="form-group">
+    <label for="transferFixedAmount">固定转账数量</label>
+    <input type="number" id="transferFixedAmount" value="0.01" min="0" step="any">
+</div>
+            </div>
+            <div id="customAmountDiv" style="display: none;">
+                <div class="form-group">
+                    <label for="transferCustomList">地址与金额列表（每行：地址,金额）</label>
+                    <textarea id="transferCustomList" placeholder="例如：
+0x1234...,0.1
+0x5678...,0.2"></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="assetTypeTransfer">转账资产类型</label>
+                <select id="assetTypeTransfer">
+                    <option value="bnb" selected>BNB（主币）</option>
+                    <option value="token">BEP-20 代币</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tokenContractTransfer">代币合约地址（选择代币时必填）</label>
+                <input type="text" id="tokenContractTransfer" placeholder="例如：0x55d398326f99059fF775485246999027B3197955" disabled>
+            </div>
+        </div>
+
+        <!-- 批量查询界面 -->
+        <div id="queryMode" class="mode-section" style="display: none;">
+            <h3>⚙️ 批量查询设置</h3>
+            <div class="form-group">
+                <label for="queryAddresses">地址列表（每行一个地址）</label>
+                <textarea id="queryAddresses" placeholder="例如：
+0x1234567890abcdef1234567890abcdef12345678
+0x234567890abcdef1234567890abcdef1234567890"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="queryTokenContract">代币合约地址（可选，留空只查BNB）</label>
+                <input type="text" id="queryTokenContract" placeholder="例如：0x55d398326f99059fF775485246999027B3197955">
+            </div>
+            <div class="form-group">
+                <label for="queryRpcUrl">节点RPC URL（可选，默认使用下方公共RPC）</label>
+                <input type="text" id="queryRpcUrl" value="https://bsc-dataseed1.binance.org/">
+            </div>
+        </div>
+
+        <!-- 公共部分：节点、Gas、间隔 -->
+        <div id="commonCollectTransfer">
+            <div class="form-group">
+                <label for="rpcUrl">🔗 BSC节点RPC URL（本地或远程）</label>
+                <input type="text" id="rpcUrl" value="https://bsc-dataseed1.binance.org/" placeholder="例如：http://192.168.1.62:8588">
+            </div>
+            <div class="flex-row">
+                <div class="form-group">
+                    <label for="gasPrice">Gas价格 (Gwei)</label>
+                    <input type="number" id="gasPrice" value="5" min="0.01" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="gasLimit">手动Gas限额</label>
+                    <input type="number" id="gasLimit" value="60000" min="21000" step="1000">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="interval">⏱️ 归集/转账间隔（秒）<span style="font-weight: normal; margin-left: 10px;">0.00001 ~ 5.0</span></label>
+                <input type="number" id="interval" value="0.00001" min="0.00001" max="5.0" step="0.00001">
+            </div>
+            <div class="form-group">
+                <label for="transferBatchSize">📦 批量转账每批发送笔数</label>
+                <input type="number" id="transferBatchSize" value="1" min="1" step="1">
+                <small style="color:#666;">默认1笔；例如填写10，则连续处理10笔后等待上面的间隔时间，再继续下一批。</small>
+            </div>
+            <!-- 私钥列表：归集模式显示，转账模式隐藏 -->
+            <div id="privateKeysGroup" class="form-group">
+                <label for="privateKeysCollect">私钥列表（每行一个，支持带0x或不带0x）</label>
+                <textarea id="privateKeysCollect" placeholder="例如：
+0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef
+abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890"></textarea>
+            </div>
+        </div>
+
+        <!-- 失败任务面板（仅在归集/转账时显示） -->
+        <div id="failurePanel" class="failure-panel" style="display: none;">
+            <h4>❌ 失败任务列表</h4>
+            <div style="max-height: 200px; overflow-y: auto;">
+                <table class="failure-table" id="failureTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllFailures"></th>
+                            <th>类型</th>
+                            <th>标识</th>
+                            <th>金额</th>
+                            <th>错误信息</th>
+                        </tr>
+                    </thead>
+                    <tbody id="failureBody"></tbody>
+                </table>
+            </div>
+            <div class="failure-actions">
+                <button id="retrySelectedBtn" class="small-btn" style="background-color: #28a745;">🔄 重试选中</button>
+                <button id="deleteSelectedBtn" class="small-btn" style="background-color: #dc3545;">🗑️ 删除选中</button>
+                <button id="copyFailuresBtn" class="small-btn">📋 复制失败列表</button>
+            </div>
+        </div>
+
+        <!-- 操作按钮组 -->
+        <div class="button-group">
+            <button id="startAction">🚀 开始执行</button>
+            <button id="pauseBtn" style="background-color: #ff9800;" disabled>⏸️ 暂停</button>
+            <button id="resumeBtn" style="background-color: #4caf50;" disabled>▶️ 继续</button>
+            <button id="clearLogBtn" style="background-color: #6c757d;">🧹 清除日志</button>
+        </div>
+        <div id="log"></div>
+
+        <!-- 查询结果显示区域 + 复制按钮 -->
+        <div id="queryResult" class="query-result" style="display: none;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span>📊 查询结果</span>
+                <button id="copyQueryResultBtn" class="small-btn">📋 复制结果</button>
+            </div>
+            <div id="queryResultTable"></div>
+        </div>
+    </div>
+
+    <!-- 引入Web3.js -->
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const navItems = document.querySelectorAll('.nav-item');
-            const allFrames = document.querySelectorAll('#mainContent iframe');
-            const frameMap = {};
-            allFrames.forEach(frame => {
-                frameMap[frame.id] = frame;
-            });
+        // -------------------- 工具函数 --------------------
+        function log(msg) {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+            logElement.innerHTML += `[${timestamp}] ${msg}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
 
-            function switchToTarget(targetFrameId) {
-                const targetFrame = frameMap[targetFrameId] || frameMap.transferFrame;
-                const targetFrameIdValid = targetFrame.id;
+        function logErrorDetail(e) {
+            let detail = '';
+            if (e.message) detail = e.message;
+            if (e.data) detail += `\n      Data: ${JSON.stringify(e.data)}`;
+            if (e.reason) detail += `\n      Reason: ${e.reason}`;
+            log(`   🔍 详细错误: ${detail}`);
+            console.error(e);
+        }
 
-                navItems.forEach(item => {
-                    const itemTarget = item.dataset.target;
-                    if (itemTarget === targetFrameIdValid) {
-                        item.classList.add('active');
-                        item.classList.remove('text-gray-500');
-                    } else {
-                        item.classList.remove('active');
-                        item.classList.add('text-gray-500');
-                    }
+        function isValidEthAddress(address) {
+            return /^0x[a-fA-F0-9]{40}$/.test(address);
+        }
+
+        function normalizePrivateKey(pk) {
+            pk = pk.trim();
+            if (!pk.startsWith('0x')) pk = '0x' + pk;
+            return pk;
+        }
+
+        async function initWeb3FromRpc(rpcUrl) {
+            try {
+                const tempWeb3 = new Web3(new Web3.providers.HttpProvider(rpcUrl));
+                await tempWeb3.eth.getBlockNumber();
+                return { ok: true, web3: tempWeb3 };
+            } catch (e) {
+                return { ok: false, error: e.message };
+            }
+        }
+
+        async function isContract(address, web3) {
+            const code = await web3.eth.getCode(address);
+            return code !== '0x';
+        }
+
+        async function formatTokenAmount(amount, tokenContract, web3) {
+            if (!tokenContract) return web3.utils.fromWei(amount, 'ether');
+            try {
+                const token = new web3.eth.Contract(ERC20_ABI, tokenContract);
+                const decimals = await token.methods.decimals().call();
+                const divisor = Math.pow(10, decimals);
+                const floatVal = parseFloat(amount) / divisor;
+                return floatVal.toFixed(decimals < 8 ? decimals : 6);
+            } catch (e) {
+                return amount + ' (无法获取decimals)';
+            }
+        }
+
+        function amountToWei(amount, decimals, web3) {
+    // 统一使用web3的toWei方法处理，避免手动计算溢出
+    const amountStr = amount.toString();
+    // 根据小数位数动态转换单位（如decimals=18→ether，decimals=9→gwei，其他用自定义转换）
+    if (decimals === 18) {
+        return web3.utils.toBN(web3.utils.toWei(amountStr, 'ether'));
+    } else {
+        // 使用web3.utils.toBN处理大数，避免Math.pow精度丢失
+        const multiplier = web3.utils.toBN(10).pow(web3.utils.toBN(decimals));
+        // 拆分整数和小数部分，避免浮点数运算误差
+        const [integerPart, decimalPart = "0"] = amountStr.split(".");
+        // 补零或截断小数部分到指定精度
+        const paddedDecimal = decimalPart.padEnd(decimals, "0").slice(0, decimals);
+        // 合并为整数后乘以倍率
+        const fullNumber = `${integerPart}${paddedDecimal}`;
+        return web3.utils.toBN(fullNumber);
+    }
+}
+
+        const ERC20_ABI = [
+            { constant: true, inputs: [{ name: "_owner", type: "address" }], name: "balanceOf", outputs: [{ name: "balance", type: "uint256" }], type: "function" },
+            { constant: false, inputs: [{ name: "_to", type: "address" }, { name: "_value", type: "uint256" }], name: "transfer", outputs: [{ name: "success", type: "bool" }], type: "function" },
+            { constant: true, inputs: [], name: "decimals", outputs: [{ name: "", type: "uint8" }], type: "function" }
+        ];
+
+        // -------------------- 通用复制函数（兼容所有浏览器）--------------------
+        function copyToClipboard(text, successMsg = '✅ 已复制', failMsg = '❌ 复制失败') {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    log(successMsg);
+                }).catch(() => {
+                    fallbackCopy(text, successMsg, failMsg);
                 });
+            } else {
+                fallbackCopy(text, successMsg, failMsg);
+            }
+        }
 
-                allFrames.forEach(frame => {
-                    if (frame.id === targetFrameIdValid) {
-                        frame.classList.add('active');
-                        frame.style.display = 'block';
-                        // 滚动到顶部
-                        document.querySelector('.iframe-container').scrollTop = 0;
-                    } else {
-                        frame.classList.remove('active');
-                        frame.style.display = 'none';
-                    }
-                });
+        function fallbackCopy(text, successMsg, failMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    log(successMsg);
+                } else {
+                    log(failMsg);
+                }
+            } catch (err) {
+                log(failMsg + ' ' + err);
+            }
+            document.body.removeChild(textarea);
+        }
 
-                const frameName = targetFrame.dataset.name || 'WEB3智能助手';
-                window.history.pushState({}, frameName, `#${targetFrameIdValid}`);
+        // -------------------- 界面联动 --------------------
+        const modeSelect = document.getElementById('modeSelect');
+        const collectDiv = document.getElementById('collectMode');
+        const transferDiv = document.getElementById('transferMode');
+        const queryDiv = document.getElementById('queryMode');
+        const commonDiv = document.getElementById('commonCollectTransfer');
+        const queryResultDiv = document.getElementById('queryResult');
+        const queryResultTable = document.getElementById('queryResultTable');
+        const statsBar = document.getElementById('statsBar');
+        const failurePanel = document.getElementById('failurePanel');
+        const startBtn = document.getElementById('startAction');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const privateKeysGroup = document.getElementById('privateKeysGroup');
+        const clearLogBtn = document.getElementById('clearLogBtn');
+
+        const statsSuccess = document.getElementById('statsSuccess');
+        const statsFail = document.getElementById('statsFail');
+        const statsTotal = document.getElementById('statsTotal');
+        const statsAmount = document.getElementById('statsAmount');
+        const statsTokenSymbol = document.getElementById('statsTokenSymbol');
+
+        const failureBody = document.getElementById('failureBody');
+        const retrySelectedBtn = document.getElementById('retrySelectedBtn');
+        const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+        const copyFailuresBtn = document.getElementById('copyFailuresBtn');
+        const selectAllFailures = document.getElementById('selectAllFailures');
+
+        function switchMode() {
+            const mode = modeSelect.value;
+            collectDiv.style.display = mode === 'collect' ? 'block' : 'none';
+            transferDiv.style.display = mode === 'transfer' ? 'block' : 'none';
+            queryDiv.style.display = mode === 'query' ? 'block' : 'none';
+            commonDiv.style.display = (mode === 'collect' || mode === 'transfer') ? 'block' : 'none';
+            queryResultDiv.style.display = mode === 'query' ? 'block' : 'none';
+            
+            statsBar.style.display = (mode === 'collect' || mode === 'transfer') ? 'flex' : 'none';
+            failurePanel.style.display = (mode === 'collect' || mode === 'transfer') ? 'block' : 'none';
+
+            if (mode === 'collect') {
+                privateKeysGroup.style.display = 'block';
+            } else if (mode === 'transfer') {
+                privateKeysGroup.style.display = 'none';
+            } else {
+                privateKeysGroup.style.display = 'none';
             }
 
-            navItems.forEach(item => {
-                item.addEventListener('click', () => {
-                    const targetFrameId = item.dataset.target;
-                    switchToTarget(targetFrameId);
-                });
-            });
+            if (mode === 'query') {
+                pauseBtn.disabled = true;
+                resumeBtn.disabled = true;
+            } else {
+                pauseBtn.disabled = true;
+                resumeBtn.disabled = true;
+            }
+        }
+        modeSelect.addEventListener('change', switchMode);
+        switchMode();
 
-            window.addEventListener('popstate', () => {
-                const hash = window.location.hash.slice(1);
-                switchToTarget(hash);
-            });
+        // 归集模式下代币合约联动
+        const assetTypeCollect = document.getElementById('assetTypeCollect');
+        const tokenContractCollect = document.getElementById('tokenContractCollect');
+        assetTypeCollect.addEventListener('change', function() {
+            tokenContractCollect.disabled = assetTypeCollect.value !== 'token';
+            if (assetTypeCollect.value !== 'token') tokenContractCollect.value = '';
+        });
 
-            // 初始化
-            switchToTarget('transferFrame');
+        const amountModeCollect = document.getElementById('amountModeCollect');
+        const percentInputCollect = document.getElementById('percentInputCollect');
+        const randomInputCollect = document.getElementById('randomInputCollect');
+        const fixedInputCollect = document.getElementById('fixedInputCollect');
+        amountModeCollect.addEventListener('change', function() {
+            percentInputCollect.style.display = 'none';
+            randomInputCollect.style.display = 'none';
+            fixedInputCollect.style.display = 'none';
+            if (amountModeCollect.value === 'percent') percentInputCollect.style.display = 'block';
+            else if (amountModeCollect.value === 'random') randomInputCollect.style.display = 'block';
+            else if (amountModeCollect.value === 'fixed') fixedInputCollect.style.display = 'block';
+        });
+        amountModeCollect.dispatchEvent(new Event('change'));
 
-            // 监听iframe内容高度变化，确保滚动正常
-            allFrames.forEach(frame => {
-                frame.addEventListener('load', () => {
-                    // 当iframe内容加载完成后，确保父容器可以滚动
-                    const container = document.querySelector('.iframe-container');
-                    container.style.overflowY = 'auto';
-                });
+        const assetTypeTransfer = document.getElementById('assetTypeTransfer');
+        const tokenContractTransfer = document.getElementById('tokenContractTransfer');
+        assetTypeTransfer.addEventListener('change', function() {
+            tokenContractTransfer.disabled = assetTypeTransfer.value !== 'token';
+            if (assetTypeTransfer.value !== 'token') tokenContractTransfer.value = '';
+        });
+
+        const transferAmountMode = document.getElementById('transferAmountMode');
+        const fixedAmountDiv = document.getElementById('fixedAmountDiv');
+        const customAmountDiv = document.getElementById('customAmountDiv');
+        transferAmountMode.addEventListener('change', function() {
+            fixedAmountDiv.style.display = transferAmountMode.value === 'fixed' ? 'block' : 'none';
+            customAmountDiv.style.display = transferAmountMode.value === 'custom' ? 'block' : 'none';
+        });
+
+        // -------------------- 状态管理 --------------------
+        let isPaused = false;
+        let isRunning = false;
+        let currentIndex = 0;
+        let currentSuccess = 0;
+        let currentFail = 0;
+        let totalItems = 0;
+        let totalAmount = 0;
+        let currentWeb3 = null;
+        let taskConfig = {};
+        let failures = [];
+
+        function updateStats() {
+            statsSuccess.innerText = currentSuccess;
+            statsFail.innerText = currentFail;
+            statsTotal.innerText = totalItems;
+            statsAmount.innerText = totalAmount.toFixed(6);
+        }
+
+        function renderFailures() {
+            let html = '';
+            failures.forEach((f, idx) => {
+                html += `<tr>
+                    <td><input type="checkbox" class="failure-checkbox" data-idx="${idx}"></td>
+                    <td>${f.type}</td>
+                    <td>${f.identifier}</td>
+                    <td>${f.amount}</td>
+                    <td>${f.error}</td>
+                </tr>`;
             });
+            failureBody.innerHTML = html;
+            if (selectAllFailures) selectAllFailures.checked = false;
+        }
+
+        function addFailure(type, identifier, amount, error, extra = {}) {
+            failures.push({ type, identifier, amount, error, ...extra });
+            renderFailures();
+        }
+
+        function resetTask() {
+            isRunning = false;
+            isPaused = false;
+            currentIndex = 0;
+            currentSuccess = 0;
+            currentFail = 0;
+            totalAmount = 0;
+            failures = [];
+            updateStats();
+            renderFailures();
+        }
+
+        // -------------------- 归集核心函数（修复：保存原始私钥）--------------------
+        async function collectFromWallet(privateKeyRaw, targetAddress, tokenContract, gasPrice, manualGasLimit, web3, mode, modeParams) {
+            // 保存原始私钥，用于失败记录
+            const originalPrivateKey = privateKeyRaw;
+
+            let privateKey;
+            try {
+                privateKey = normalizePrivateKey(privateKeyRaw);
+                if (privateKey.length !== 66) throw new Error('私钥长度不正确');
+            } catch (e) {
+                log(`   ❌ 私钥格式错误: ${e.message}`);
+                addFailure('归集', originalPrivateKey, '?', e.message);
+                return false;
+            }
+
+            let account;
+            try {
+                account = web3.eth.accounts.privateKeyToAccount(privateKey);
+            } catch (e) {
+                log(`   ❌ 私钥格式错误: ${e.message}`);
+                addFailure('归集', originalPrivateKey, '?', e.message);
+                return false;
+            }
+            const walletAddress = account.address;
+            log(`\n🔍 处理钱包: ${walletAddress}`);
+
+            try {
+                const bnbBalance = await web3.eth.getBalance(walletAddress);
+                const bnbBalanceFormatted = web3.utils.fromWei(bnbBalance, 'ether');
+                log(`   BNB余额: ${bnbBalanceFormatted} BNB`);
+
+                const gasPriceWei = web3.utils.toWei(gasPrice.toString(), 'gwei');
+                
+                if (!tokenContract) {
+                    const gasCostBN = web3.utils.toBN(gasPriceWei).mul(web3.utils.toBN(manualGasLimit));
+                    const bnbBalanceBN = web3.utils.toBN(bnbBalance);
+                    if (bnbBalanceBN.lt(gasCostBN)) {
+                        const msg = `BNB余额不足以支付Gas (需至少 ${web3.utils.fromWei(gasCostBN, 'ether')} BNB)`;
+                        log(`   ❌ ${msg}`);
+                        addFailure('归集', originalPrivateKey, bnbBalanceFormatted, msg);
+                        return false;
+                    }
+
+                    let transferAmountBN;
+                    let transferAmountReadable;
+                    if (mode === 'all') {
+                        transferAmountBN = bnbBalanceBN.sub(gasCostBN);
+                        if (transferAmountBN.lte(web3.utils.toBN(0))) {
+                            const msg = '扣除Gas后无可转余额';
+                            log(`   ❌ ${msg}`);
+                            addFailure('归集', originalPrivateKey, bnbBalanceFormatted, msg);
+                            return false;
+                        }
+                        transferAmountReadable = web3.utils.fromWei(transferAmountBN, 'ether');
+                    } else if (mode === 'percent') {
+                        const percent = modeParams.percent;
+                        const permille = Math.floor(percent * 10);
+                        transferAmountBN = bnbBalanceBN.mul(web3.utils.toBN(permille)).div(web3.utils.toBN(1000));
+                        const totalNeeded = transferAmountBN.add(gasCostBN);
+                        if (totalNeeded.gt(bnbBalanceBN)) {
+                            const msg = '转账金额加上Gas后超过余额';
+                            log(`   ❌ ${msg}`);
+                            addFailure('归集', originalPrivateKey, percent + '%', msg);
+                            return false;
+                        }
+                        transferAmountReadable = web3.utils.fromWei(transferAmountBN, 'ether');
+                    } else if (mode === 'random') {
+                        const minVal = modeParams.randomMin;
+                        const maxVal = modeParams.randomMax;
+                        const minWei = amountToWei(minVal, 18, web3);
+                        const maxWei = amountToWei(maxVal, 18, web3);
+                        const safeMin = minWei.gt(bnbBalanceBN.sub(gasCostBN)) ? bnbBalanceBN.sub(gasCostBN) : minWei;
+                        const safeMax = maxWei.gt(bnbBalanceBN.sub(gasCostBN)) ? bnbBalanceBN.sub(gasCostBN) : maxWei;
+                        if (safeMin.lte(web3.utils.toBN(0)) || safeMin.gt(safeMax)) {
+                            const msg = '随机范围无效';
+                            log(`   ❌ ${msg}`);
+                            addFailure('归集', originalPrivateKey, `[${minVal},${maxVal}]`, msg);
+                            return false;
+                        }
+                        const minNum = safeMin.toNumber();
+                        const maxNum = safeMax.toNumber();
+                        const randomNum = Math.floor(Math.random() * (maxNum - minNum + 1)) + minNum;
+                        transferAmountBN = web3.utils.toBN(randomNum);
+                        transferAmountReadable = web3.utils.fromWei(transferAmountBN, 'ether');
+                    } else if (mode === 'fixed') {
+                        const fixedVal = modeParams.fixed;
+                        const fixedWei = amountToWei(fixedVal, 18, web3);
+                        const totalNeeded = fixedWei.add(gasCostBN);
+                        if (totalNeeded.gt(bnbBalanceBN)) {
+                            const msg = '固定数量加上Gas后超过余额';
+                            log(`   ❌ ${msg}`);
+                            addFailure('归集', originalPrivateKey, fixedVal, msg);
+                            return false;
+                        }
+                        transferAmountBN = fixedWei;
+                        transferAmountReadable = fixedVal.toString();
+                    } else {
+                        log(`   ❌ 未知的数量模式`);
+                        addFailure('归集', originalPrivateKey, '?', '未知数量模式');
+                        return false;
+                    }
+
+                    log(`   准备转账BNB: ${transferAmountReadable} BNB`);
+
+                    try {
+                        await web3.eth.call({
+                            from: walletAddress,
+                            to: targetAddress,
+                            value: transferAmountBN.toString(),
+                            gas: manualGasLimit,
+                            gasPrice: gasPriceWei
+                        });
+                    } catch (simulateError) {
+                        log(`   ⚠️ 模拟转账失败，目标地址可能无法接收BNB。`);
+                        addFailure('归集', originalPrivateKey, transferAmountReadable, simulateError.message);
+                        return false;
+                    }
+
+                    const tx = { from: walletAddress, to: targetAddress, value: transferAmountBN.toString(), gas: manualGasLimit, gasPrice: gasPriceWei };
+                    const signedTx = await web3.eth.accounts.signTransaction(tx, privateKey);
+                    const receipt = await web3.eth.sendSignedTransaction(signedTx.rawTransaction);
+                    log(`   ✅ BNB转账成功 哈希: ${receipt.transactionHash}`);
+                    totalAmount += parseFloat(transferAmountReadable);
+                    updateStats();
+                    return true;
+                } else {
+                    const token = new web3.eth.Contract(ERC20_ABI, tokenContract);
+                    const decimals = await token.methods.decimals().call();
+                    const tokenBalance = await token.methods.balanceOf(walletAddress).call();
+                    const tokenBalanceBN = web3.utils.toBN(tokenBalance);
+                    const displayBalance = await formatTokenAmount(tokenBalance, tokenContract, web3);
+                    log(`   代币余额: ${displayBalance}`);
+
+                    if (tokenBalanceBN.isZero()) {
+                        log(`   ❌ 代币余额为0，跳过`);
+                        addFailure('归集', originalPrivateKey, '0', '代币余额为0');
+                        return false;
+                    }
+
+                    let transferAmountBN;
+                    let transferAmountReadable;
+                    if (mode === 'all') {
+                        transferAmountBN = tokenBalanceBN;
+                        transferAmountReadable = displayBalance;
+                    } else if (mode === 'percent') {
+                        const percent = modeParams.percent;
+                        const permille = Math.floor(percent * 10);
+                        transferAmountBN = tokenBalanceBN.mul(web3.utils.toBN(permille)).div(web3.utils.toBN(1000));
+                        transferAmountReadable = (parseFloat(displayBalance) * percent / 100).toFixed(decimals);
+                    } else if (mode === 'random') {
+                        const minVal = modeParams.randomMin;
+                        const maxVal = modeParams.randomMax;
+                        const minWei = amountToWei(minVal, decimals, web3);
+                        const maxWei = amountToWei(maxVal, decimals, web3);
+                        const safeMin = minWei.gt(tokenBalanceBN) ? tokenBalanceBN : minWei;
+                        const safeMax = maxWei.gt(tokenBalanceBN) ? tokenBalanceBN : maxWei;
+                        if (safeMin.gt(safeMax)) {
+                            const msg = '随机范围无效';
+                            log(`   ❌ ${msg}`);
+                            addFailure('归集', originalPrivateKey, `[${minVal},${maxVal}]`, msg);
+                            return false;
+                        }
+                        const minNum = safeMin.toNumber();
+                        const maxNum = safeMax.toNumber();
+                        const randomNum = Math.floor(Math.random() * (maxNum - minNum + 1)) + minNum;
+                        transferAmountBN = web3.utils.toBN(randomNum);
+                        transferAmountReadable = (randomNum / Math.pow(10, decimals)).toFixed(decimals);
+                    } else if (mode === 'fixed') {
+                        const fixedVal = modeParams.fixed;
+                        transferAmountBN = amountToWei(fixedVal, decimals, web3);
+                        if (transferAmountBN.gt(tokenBalanceBN)) {
+                            const msg = '固定数量超过余额';
+                            log(`   ❌ ${msg}`);
+                            addFailure('归集', originalPrivateKey, fixedVal, msg);
+                            return false;
+                        }
+                        transferAmountReadable = fixedVal.toString();
+                    } else {
+                        log(`   ❌ 未知的数量模式`);
+                        addFailure('归集', originalPrivateKey, '?', '未知数量模式');
+                        return false;
+                    }
+
+                    if (transferAmountBN.lte(web3.utils.toBN(0))) {
+                        log(`   ❌ 转账金额为0，跳过`);
+                        addFailure('归集', originalPrivateKey, '0', '转账金额为0');
+                        return false;
+                    }
+
+                    const txData = token.methods.transfer(targetAddress, transferAmountBN.toString()).encodeABI();
+                    const estimateTx = { from: walletAddress, to: tokenContract, data: txData, gasPrice: gasPriceWei };
+                    let estimatedGas;
+                    try {
+                        estimatedGas = await web3.eth.estimateGas(estimateTx);
+                        log(`   估算Gas: ${estimatedGas}`);
+                    } catch (e) {
+                        log(`   ⚠️ Gas估算失败，使用手动Gas限额 ${manualGasLimit}`);
+                        estimatedGas = manualGasLimit;
+                    }
+                    const finalGasLimit = Math.max(estimatedGas, manualGasLimit);
+                    log(`   最终Gas限额: ${finalGasLimit}`);
+
+                    const gasCostBN = web3.utils.toBN(gasPriceWei).mul(web3.utils.toBN(finalGasLimit));
+                    const bnbBalanceBN = web3.utils.toBN(bnbBalance);
+                    if (bnbBalanceBN.lt(gasCostBN)) {
+                        const msg = `BNB余额不足以支付Gas (需至少 ${web3.utils.fromWei(gasCostBN, 'ether')} BNB)`;
+                        log(`   ❌ ${msg}`);
+                        addFailure('归集', originalPrivateKey, transferAmountReadable, msg);
+                        return false;
+                    }
+
+                    const tx = { from: walletAddress, to: tokenContract, data: txData, gas: finalGasLimit, gasPrice: gasPriceWei };
+                    const signedTx = await web3.eth.accounts.signTransaction(tx, privateKey);
+                    const receipt = await web3.eth.sendSignedTransaction(signedTx.rawTransaction);
+                    log(`   ✅ 代币转账成功 哈希: ${receipt.transactionHash}`);
+                    totalAmount += parseFloat(transferAmountReadable);
+                    updateStats();
+                    return true;
+                }
+            } catch (e) {
+                log(`   ❌ 处理失败: ${e.message}`);
+                logErrorDetail(e);
+                addFailure('归集', originalPrivateKey, '?', e.message);
+                return false;
+            }
+        }
+
+        // -------------------- 单笔转账函数（用于重试）--------------------
+        async function retrySingleTransfer(targetAddress, amount, tokenContract, gasPrice, manualGasLimit, web3, sourcePrivateKey) {
+            const privateKey = normalizePrivateKey(sourcePrivateKey);
+            const sourceAccount = web3.eth.accounts.privateKeyToAccount(privateKey);
+            const sourceAddress = sourceAccount.address;
+            const gasPriceWei = web3.utils.toWei(gasPrice.toString(), 'gwei');
+
+            try {
+                let tx;
+                if (!tokenContract) { // 转BNB
+                    const amountWei = amountToWei(amount, 18, web3);
+                    const bnbBalance = await web3.eth.getBalance(sourceAddress);
+                    const gasCostBN = web3.utils.toBN(gasPriceWei).mul(web3.utils.toBN(manualGasLimit));
+                    const totalNeeded = amountWei.add(gasCostBN);
+                    if (web3.utils.toBN(bnbBalance).lt(totalNeeded)) {
+                        throw new Error('BNB余额不足');
+                    }
+                    tx = { from: sourceAddress, to: targetAddress, value: amountWei.toString(), gas: manualGasLimit, gasPrice: gasPriceWei };
+                } else {
+                    const token = new web3.eth.Contract(ERC20_ABI, tokenContract);
+                    const decimals = await token.methods.decimals().call();
+                    const amountWei = amountToWei(amount, decimals, web3);
+                    const tokenBalance = await token.methods.balanceOf(sourceAddress).call();
+                    if (web3.utils.toBN(tokenBalance).lt(amountWei)) {
+                        throw new Error('代币余额不足');
+                    }
+                    const txData = token.methods.transfer(targetAddress, amountWei.toString()).encodeABI();
+                    const estimateTx = { from: sourceAddress, to: tokenContract, data: txData, gasPrice: gasPriceWei };
+                    let estimatedGas;
+                    try {
+                        estimatedGas = await web3.eth.estimateGas(estimateTx);
+                    } catch (e) {
+                        estimatedGas = manualGasLimit;
+                    }
+                    const finalGasLimit = Math.max(estimatedGas, manualGasLimit);
+                    const bnbBalance = await web3.eth.getBalance(sourceAddress);
+                    const gasCostBN = web3.utils.toBN(gasPriceWei).mul(web3.utils.toBN(finalGasLimit));
+                    if (web3.utils.toBN(bnbBalance).lt(gasCostBN)) {
+                        throw new Error('BNB余额不足支付Gas');
+                    }
+                    tx = { from: sourceAddress, to: tokenContract, data: txData, gas: finalGasLimit, gasPrice: gasPriceWei };
+                }
+
+                const signedTx = await web3.eth.accounts.signTransaction(tx, privateKey);
+                const receipt = await web3.eth.sendSignedTransaction(signedTx.rawTransaction);
+                log(`   ✅ 重试成功 哈希: ${receipt.transactionHash}`);
+                return true;
+            } catch (e) {
+                log(`   ❌ 重试失败: ${e.message}`);
+                throw e;
+            }
+        }
+
+        // -------------------- 转账核心函数（批量）--------------------
+        async function transferFromSource(privateKeyRaw, targets, tokenContract, gasPrice, manualGasLimit, web3, amountMode, fixedAmount, customList, batchSize = 1) {
+            let privateKey;
+            try {
+                privateKey = normalizePrivateKey(privateKeyRaw);
+                if (privateKey.length !== 66) throw new Error('私钥长度不正确');
+            } catch (e) {
+                log(`❌ 源私钥格式错误: ${e.message}`);
+                addFailure('转账', '源私钥', '?', e.message);
+                return false;
+            }
+            let sourceAccount;
+            try {
+                sourceAccount = web3.eth.accounts.privateKeyToAccount(privateKey);
+            } catch (e) {
+                log(`❌ 源私钥格式错误: ${e.message}`);
+                addFailure('转账', '源私钥', '?', e.message);
+                return false;
+            }
+            const sourceAddress = sourceAccount.address;
+            log(`\n🔍 源地址: ${sourceAddress}`);
+
+            const bnbBalance = await web3.eth.getBalance(sourceAddress);
+            const bnbBalanceFormatted = web3.utils.fromWei(bnbBalance, 'ether');
+            log(`   源BNB余额: ${bnbBalanceFormatted} BNB`);
+
+            const gasPriceWei = web3.utils.toWei(gasPrice.toString(), 'gwei');
+
+            let targetList = [];
+            if (amountMode === 'fixed') {
+                if (!targets || targets.length === 0) {
+                    log('❌ 目标地址列表不能为空');
+                    return false;
+                }
+                for (let line of targets) {
+                    let addr = line.trim();
+                    if (addr === '') continue;
+                    if (!isValidEthAddress(addr)) {
+                        log(`❌ 目标地址格式错误: ${addr}`);
+                        addFailure('转账', addr, fixedAmount, '地址格式错误');
+                        continue;
+                    }
+                    targetList.push({ address: addr, amount: fixedAmount });
+                }
+            } else {
+                if (!customList || customList.trim() === '') {
+                    log('❌ 自定义列表不能为空');
+                    return false;
+                }
+                const lines = customList.split('\n').map(l => l.trim()).filter(l => l !== '');
+                for (let line of lines) {
+                    const parts = line.split(',').map(p => p.trim());
+                    if (parts.length !== 2) {
+                        log(`❌ 自定义列表格式错误，应为"地址,金额": ${line}`);
+                        addFailure('转账', line, '?', '格式错误');
+                        continue;
+                    }
+                    const addr = parts[0];
+                    const amt = parseFloat(parts[1]);
+                    if (!isValidEthAddress(addr) || isNaN(amt) || amt < 0) {
+                        log(`❌ 自定义列表数据无效: ${line}`);
+                        addFailure('转账', addr, amt, '无效数据');
+                        continue;
+                    }
+                    targetList.push({ address: addr, amount: amt });
+                }
+            }
+
+            totalItems = targetList.length;
+            log(`   待转账目标数: ${totalItems}`);
+
+            let token, decimals;
+            if (tokenContract) {
+                token = new web3.eth.Contract(ERC20_ABI, tokenContract);
+                decimals = await token.methods.decimals().call();
+            }
+
+            for (let i = 0; i < targetList.length; i++) {
+                if (!isRunning) break;
+                while (isPaused && isRunning) await new Promise(r => setTimeout(r, 200));
+                if (!isRunning) break;
+
+                if (i % batchSize === 0) {
+                    log(`\n📦 开始第 ${Math.floor(i / batchSize) + 1} 批（最多 ${Math.min(batchSize, targetList.length - i)} 笔）`);
+                }
+
+                const target = targetList[i];
+                log(`\n📤 转账给 ${target.address}, 数量 ${target.amount}`);
+
+                try {
+                    let tx;
+                    if (!tokenContract) {
+                        const amountWei = amountToWei(target.amount, 18, web3);
+                        const gasCostBN = web3.utils.toBN(gasPriceWei).mul(web3.utils.toBN(manualGasLimit));
+                        const totalNeeded = amountWei.add(gasCostBN);
+                        const bnbBalanceBN = web3.utils.toBN(bnbBalance);
+                        if (totalNeeded.gt(bnbBalanceBN)) {
+                            const msg = '源BNB余额不足';
+                            log(`   ❌ ${msg}`);
+                            addFailure('转账', target.address, target.amount, msg);
+                            currentFail++;
+                            updateStats();
+                            continue;
+                        }
+                        tx = { from: sourceAddress, to: target.address, value: amountWei.toString(), gas: manualGasLimit, gasPrice: gasPriceWei };
+                    } else {
+                        const amountWei = amountToWei(target.amount, decimals, web3);
+                        const tokenBalance = await token.methods.balanceOf(sourceAddress).call();
+                        const tokenBalanceBN = web3.utils.toBN(tokenBalance);
+                        if (amountWei.gt(tokenBalanceBN)) {
+                            const msg = '源代币余额不足';
+                            log(`   ❌ ${msg}`);
+                            addFailure('转账', target.address, target.amount, msg);
+                            currentFail++;
+                            updateStats();
+                            continue;
+                        }
+                        const txData = token.methods.transfer(target.address, amountWei.toString()).encodeABI();
+                        const estimateTx = { from: sourceAddress, to: tokenContract, data: txData, gasPrice: gasPriceWei };
+                        let estimatedGas;
+                        try {
+                            estimatedGas = await web3.eth.estimateGas(estimateTx);
+                        } catch (e) {
+                            log(`   ⚠️ Gas估算失败，使用手动Gas限额 ${manualGasLimit}`);
+                            estimatedGas = manualGasLimit;
+                        }
+                        const finalGasLimit = Math.max(estimatedGas, manualGasLimit);
+                        const gasCostBN = web3.utils.toBN(gasPriceWei).mul(web3.utils.toBN(finalGasLimit));
+                        const bnbBalanceBN = web3.utils.toBN(bnbBalance);
+                        if (bnbBalanceBN.lt(gasCostBN)) {
+                            const msg = `源BNB余额不足以支付Gas (需 ${web3.utils.fromWei(gasCostBN, 'ether')} BNB)`;
+                            log(`   ❌ ${msg}`);
+                            addFailure('转账', target.address, target.amount, msg);
+                            currentFail++;
+                            updateStats();
+                            continue;
+                        }
+                        tx = { from: sourceAddress, to: tokenContract, data: txData, gas: finalGasLimit, gasPrice: gasPriceWei };
+                    }
+
+                    const signedTx = await web3.eth.accounts.signTransaction(tx, privateKey);
+                    const receipt = await web3.eth.sendSignedTransaction(signedTx.rawTransaction);
+                    log(`   ✅ 转账成功 哈希: ${receipt.transactionHash}`);
+                    currentSuccess++;
+                    totalAmount += target.amount;
+                    updateStats();
+
+                } catch (e) {
+                    log(`   ❌ 转账失败: ${e.message}`);
+                    logErrorDetail(e);
+                    addFailure('转账', target.address, target.amount, e.message);
+                    currentFail++;
+                    updateStats();
+                }
+
+                currentIndex = i;
+
+                const batchFinished = ((i + 1) % batchSize === 0) || i === targetList.length - 1;
+                if (batchFinished && i < targetList.length - 1 && !isPaused) {
+                    const intervalSec = parseFloat(document.getElementById('interval').value);
+                    log(`⏱️ 第 ${Math.floor(i / batchSize) + 1} 批完成，等待 ${intervalSec} 秒后继续`);
+                    await new Promise(r => setTimeout(r, intervalSec * 1000));
+                }
+                if (isPaused) break;
+            }
+
+            log(`\n📊 转账批次完成: 成功 ${currentSuccess}, 失败 ${currentFail}`);
+            return true;
+        }
+
+        // -------------------- 查询核心函数 --------------------
+        async function executeQuery(addressesRaw, tokenContract, rpcUrl) {
+            const web3Test = await initWeb3FromRpc(rpcUrl);
+            if (!web3Test.ok) {
+                log(`❌ 节点连接失败: ${web3Test.error}`);
+                return;
+            }
+            const web3 = web3Test.web3;
+            const addrList = addressesRaw.split('\n').map(l => l.trim()).filter(l => isValidEthAddress(l));
+            if (addrList.length === 0) {
+                log('❌ 没有有效的地址');
+                return;
+            }
+
+            let token, decimals;
+            if (tokenContract) {
+                if (!isValidEthAddress(tokenContract)) {
+                    log('❌ 代币合约地址格式错误');
+                    return;
+                }
+                token = new web3.eth.Contract(ERC20_ABI, tokenContract);
+                try {
+                    decimals = await token.methods.decimals().call();
+                } catch (e) {
+                    log(`❌ 无法获取代币精度: ${e.message}`);
+                    return;
+                }
+            }
+
+            const results = [];
+            for (let addr of addrList) {
+                try {
+                    const bnb = await web3.eth.getBalance(addr);
+                    const bnbFormatted = web3.utils.fromWei(bnb, 'ether');
+                    let tokenFormatted = '';
+                    if (token) {
+                        const tokenBal = await token.methods.balanceOf(addr).call();
+                        tokenFormatted = await formatTokenAmount(tokenBal, tokenContract, web3);
+                    }
+                    results.push({ address: addr, bnb: bnbFormatted, token: tokenFormatted });
+                } catch (e) {
+                    results.push({ address: addr, bnb: '查询失败', token: '' });
+                }
+            }
+
+            let html = '<table><tr><th>地址</th><th>BNB余额</th>';
+            if (token) html += `<th>代币余额</th>`;
+            html += '</tr>';
+            for (let r of results) {
+                html += `<tr><td>${r.address}</td><td>${r.bnb}</td>`;
+                if (token) html += `<td>${r.token}</td>`;
+                html += '</tr>';
+            }
+            html += '</table>';
+            queryResultTable.innerHTML = html;
+            log(`✅ 查询完成，共 ${results.length} 个地址`);
+        }
+
+        // -------------------- 主启动函数 --------------------
+        startBtn.addEventListener('click', async function() {
+            const mode = modeSelect.value;
+            if (mode === 'query') {
+                const addresses = document.getElementById('queryAddresses').value.trim();
+                const tokenContract = document.getElementById('queryTokenContract').value.trim() || null;
+                const rpcUrl = document.getElementById('queryRpcUrl').value.trim() || 'https://bsc-dataseed1.binance.org/';
+                await executeQuery(addresses, tokenContract, rpcUrl);
+                return;
+            }
+
+            const rpcUrl = document.getElementById('rpcUrl').value.trim();
+            const gasPrice = parseFloat(document.getElementById('gasPrice').value);
+            const gasLimit = parseInt(document.getElementById('gasLimit').value, 10);
+            const intervalSec = parseFloat(document.getElementById('interval').value);
+
+            if (!rpcUrl) { log('❌ 请输入节点RPC URL'); return; }
+            if (isNaN(gasPrice) || gasPrice <= 0) { log('❌ Gas价格必须为正数'); return; }
+            if (isNaN(gasLimit) || gasLimit < 21000) { log('❌ Gas限额至少为21000'); return; }
+            if (isNaN(intervalSec) || intervalSec < 0.00001 || intervalSec > 5) { log('❌ 间隔必须在0.00001~5秒之间'); return; }
+
+            log(`🔌 正在连接节点: ${rpcUrl}`);
+            const test = await initWeb3FromRpc(rpcUrl);
+            if (!test.ok) { log(`❌ 节点连接失败: ${test.error}`); return; }
+            const web3 = test.web3;
+            log(`✅ 节点连接成功, 区块: ${await web3.eth.getBlockNumber()}`);
+
+            resetTask();
+
+            if (mode === 'collect') {
+                const targetAddress = document.getElementById('targetAddressCollect').value.trim();
+                if (!targetAddress || !isValidEthAddress(targetAddress)) { log('❌ 目标地址格式错误'); return; }
+                const assetType = document.getElementById('assetTypeCollect').value;
+                const tokenContract = assetType === 'token' ? document.getElementById('tokenContractCollect').value.trim() : null;
+                if (assetType === 'token' && !tokenContract) { log('❌ 请填写代币合约地址'); return; }
+                if (tokenContract && !isValidEthAddress(tokenContract)) { log('❌ 代币合约地址格式错误'); return; }
+
+                const amountMode = document.getElementById('amountModeCollect').value;
+                const modeParams = {};
+                if (amountMode === 'percent') {
+                    const p = parseFloat(document.getElementById('percentValueCollect').value);
+                    if (isNaN(p) || p < 0 || p > 100) { log('❌ 百分比必须在0-100之间'); return; }
+                    modeParams.percent = p;
+                } else if (amountMode === 'random') {
+                    const min = parseFloat(document.getElementById('randomMinCollect').value);
+                    const max = parseFloat(document.getElementById('randomMaxCollect').value);
+                    if (isNaN(min) || isNaN(max) || min < 0 || max < 0 || min > max) { log('❌ 随机范围无效'); return; }
+                    modeParams.randomMin = min;
+                    modeParams.randomMax = max;
+                } else if (amountMode === 'fixed') {
+                    const f = parseFloat(document.getElementById('fixedAmountCollect').value);
+                    if (isNaN(f) || f < 0) { log('❌ 固定数量必须≥0'); return; }
+                    modeParams.fixed = f;
+                }
+
+                const privateKeysRaw = document.getElementById('privateKeysCollect').value.trim();
+                const privateKeys = privateKeysRaw.split('\n').map(k => k.trim()).filter(k => k.length > 0);
+                if (privateKeys.length === 0) { log('❌ 私钥列表不能为空'); return; }
+
+                if (!tokenContract) {
+                    const isTargetContract = await isContract(targetAddress, web3);
+                    if (isTargetContract) log(`⚠️ 目标地址是合约，转账BNB可能失败，请确认合约支持receive。`);
+                } else {
+                    const isTokenContract = await isContract(tokenContract, web3);
+                    if (!isTokenContract) { log(`❌ 代币合约地址 ${tokenContract} 没有代码`); return; }
+                    if (targetAddress.toLowerCase() === tokenContract.toLowerCase()) { log(`❌ 目标地址不能与代币合约地址相同`); return; }
+                }
+
+                taskConfig = {
+                    type: 'collect',
+                    targetAddress,
+                    tokenContract,
+                    gasPrice,
+                    gasLimit,
+                    mode: amountMode,
+                    modeParams,
+                    privateKeys
+                };
+                totalItems = privateKeys.length;
+                currentWeb3 = web3;
+                isRunning = true;
+
+                disableInputs(true);
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                resumeBtn.disabled = true;
+
+                log('\n==============================================');
+                log('🚀 批量归集任务启动');
+                log(`🎯 目标地址: ${targetAddress}`);
+                log(`📦 数量模式: ${amountMode}`);
+                log(`📋 待处理钱包: ${privateKeys.length}`);
+                log('==============================================\n');
+
+                await processCollect();
+
+            } else if (mode === 'transfer') {
+                const sourcePrivateKey = document.getElementById('sourcePrivateKey').value.trim();
+                if (!sourcePrivateKey) { log('❌ 请输入源地址私钥'); return; }
+                const batchSize = parseInt(document.getElementById('transferBatchSize').value, 10);
+                if (!Number.isInteger(batchSize) || batchSize < 1) { log('❌ 每批发送笔数必须是大于等于1的整数'); return; }
+                const targetAddressesRaw = document.getElementById('targetAddresses').value.trim();
+                const amountMode = document.getElementById('transferAmountMode').value;
+                let fixedAmount = null, customList = null;
+                if (amountMode === 'fixed') {
+                    fixedAmount = parseFloat(document.getElementById('transferFixedAmount').value);
+                    if (isNaN(fixedAmount) || fixedAmount < 0) { log('❌ 固定金额必须≥0'); return; }
+                } else {
+                    customList = document.getElementById('transferCustomList').value.trim();
+                    if (!customList) { log('❌ 自定义列表不能为空'); return; }
+                }
+                const assetType = document.getElementById('assetTypeTransfer').value;
+                const tokenContract = assetType === 'token' ? document.getElementById('tokenContractTransfer').value.trim() : null;
+                if (assetType === 'token' && !tokenContract) { log('❌ 请填写代币合约地址'); return; }
+                if (tokenContract && !isValidEthAddress(tokenContract)) { log('❌ 代币合约地址格式错误'); return; }
+
+                let targetList = targetAddressesRaw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+                if (targetList.length === 0 && amountMode === 'fixed') { log('❌ 目标地址列表不能为空'); return; }
+
+                if (tokenContract) {
+                    const isTokenContract = await isContract(tokenContract, web3);
+                    if (!isTokenContract) { log(`❌ 代币合约地址 ${tokenContract} 没有代码`); return; }
+                }
+
+                if (amountMode === 'fixed') {
+                    totalItems = targetList.length;
+                } else {
+                    totalItems = customList.split('\n').filter(l => l.trim() !== '').length;
+                }
+
+                taskConfig = {
+                    type: 'transfer',
+                    sourcePrivateKey,
+                    tokenContract,
+                    gasPrice,
+                    gasLimit,
+                    amountMode,
+                    fixedAmount,
+                    customList,
+                    batchSize,
+                    targetList: targetAddressesRaw,
+                };
+                currentWeb3 = web3;
+                isRunning = true;
+
+                disableInputs(true);
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                resumeBtn.disabled = true;
+
+                log('\n==============================================');
+                log('🚀 批量转账任务启动');
+                log(`🔑 源地址: ${(await web3.eth.accounts.privateKeyToAccount(normalizePrivateKey(sourcePrivateKey))).address}`);
+                log(`📦 金额模式: ${amountMode}`);
+                log(`📦 每批发送笔数: ${batchSize}`);
+                log(`📋 待处理目标: ${totalItems}`);
+                log('==============================================\n');
+
+                await processTransfer();
+            }
+        });
+
+        async function processCollect() {
+            const { targetAddress, tokenContract, gasPrice, gasLimit, mode, modeParams, privateKeys } = taskConfig;
+            for (let i = currentIndex; i < privateKeys.length; i++) {
+                if (!isRunning) break;
+                while (isPaused && isRunning) await new Promise(r => setTimeout(r, 200));
+                if (!isRunning) break;
+
+                const pk = privateKeys[i];
+                const result = await collectFromWallet(pk, targetAddress, tokenContract, gasPrice, gasLimit, currentWeb3, mode, modeParams);
+                if (result) currentSuccess++; else currentFail++;
+                currentIndex = i;
+                updateStats();
+
+                if (i < privateKeys.length - 1 && !isPaused) {
+                    const intervalSec = parseFloat(document.getElementById('interval').value);
+                    await new Promise(r => setTimeout(r, intervalSec * 1000));
+                }
+                if (isPaused) break;
+            }
+
+            if (currentIndex >= privateKeys.length - 1 && !isPaused) {
+                log('\n==============================================');
+                log(`📊 归集完成  成功: ${currentSuccess}  失败: ${currentFail}  总计: ${privateKeys.length}`);
+                log('==============================================');
+                resetUI();
+            } else if (!isRunning) {
+                resetUI();
+            }
+        }
+
+        async function processTransfer() {
+            const { sourcePrivateKey, tokenContract, gasPrice, gasLimit, amountMode, fixedAmount, customList, batchSize, targetList } = taskConfig;
+            await transferFromSource(
+                sourcePrivateKey,
+                amountMode === 'fixed' ? targetList.split('\n').map(l => l.trim()).filter(l => l !== '') : null,
+                tokenContract,
+                gasPrice,
+                gasLimit,
+                currentWeb3,
+                amountMode,
+                fixedAmount,
+                customList,
+                batchSize
+            );
+            if (currentIndex >= totalItems - 1 && !isPaused) {
+                log('\n==============================================');
+                log(`📊 转账完成  成功: ${currentSuccess}  失败: ${currentFail}  总计: ${totalItems}`);
+                log('==============================================');
+                resetUI();
+            } else if (!isRunning) {
+                resetUI();
+            }
+        }
+
+        // -------------------- 失败任务重试 --------------------
+        retrySelectedBtn.addEventListener('click', async function() {
+            const checkboxes = document.querySelectorAll('.failure-checkbox:checked');
+            if (checkboxes.length === 0) { log('请先勾选要重试的任务'); return; }
+            const indices = Array.from(checkboxes).map(cb => parseInt(cb.dataset.idx)).sort((a,b)=>b-a);
+            for (let idx of indices) {
+                const fail = failures[idx];
+                if (!fail) continue;
+                log(`🔄 重试失败任务: ${fail.type} - ${fail.identifier}`);
+
+                if (fail.type === '归集') {
+                    // 归集重试：用fail中存储的原始私钥（identifier）重新执行归集
+                    const pk = fail.identifier;
+                    if (!taskConfig || taskConfig.type !== 'collect') {
+                        log('当前没有归集任务上下文，无法重试');
+                        continue;
+                    }
+                    // 先删除旧记录，再重试，重试失败时会添加新记录
+                    failures.splice(idx, 1);
+                    renderFailures();
+
+                    const result = await collectFromWallet(
+                        pk,
+                        taskConfig.targetAddress,
+                        taskConfig.tokenContract,
+                        taskConfig.gasPrice,
+                        taskConfig.gasLimit,
+                        currentWeb3,
+                        taskConfig.mode,
+                        taskConfig.modeParams
+                    );
+                    if (result) {
+                        currentSuccess++;
+                    } else {
+                        currentFail++;
+                    }
+                    updateStats();
+                } else if (fail.type === '转账') {
+                    if (!taskConfig || taskConfig.type !== 'transfer') {
+                        log('当前没有转账任务上下文，无法重试');
+                        continue;
+                    }
+                    const targetAddr = fail.identifier;
+                    const amount = fail.amount;
+                    const amountNum = parseFloat(amount);
+                    if (isNaN(amountNum)) {
+                        log('金额无效，跳过');
+                        continue;
+                    }
+                    failures.splice(idx, 1);
+                    renderFailures();
+
+                    try {
+                        const result = await retrySingleTransfer(
+                            targetAddr,
+                            amountNum,
+                            taskConfig.tokenContract,
+                            taskConfig.gasPrice,
+                            taskConfig.gasLimit,
+                            currentWeb3,
+                            taskConfig.sourcePrivateKey
+                        );
+                        if (result) {
+                            currentSuccess++;
+                        } else {
+                            currentFail++;
+                        }
+                    } catch (e) {
+                        // 重试失败，添加新失败记录
+                        addFailure('转账', targetAddr, amount, e.message);
+                        currentFail++;
+                    }
+                    updateStats();
+                }
+                await new Promise(r => setTimeout(r, 500));
+            }
+        });
+
+        deleteSelectedBtn.addEventListener('click', function() {
+            const checkboxes = document.querySelectorAll('.failure-checkbox:checked');
+            const indices = Array.from(checkboxes).map(cb => parseInt(cb.dataset.idx)).sort((a,b)=>b-a);
+            for (let idx of indices) {
+                failures.splice(idx, 1);
+            }
+            renderFailures();
+        });
+
+        selectAllFailures.addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.failure-checkbox');
+            checkboxes.forEach(cb => cb.checked = selectAllFailures.checked);
+        });
+
+        copyFailuresBtn.addEventListener('click', function() {
+            if (failures.length === 0) { log('失败列表为空'); return; }
+            let text = '类型\t标识\t金额\t错误信息\n';
+            failures.forEach(f => {
+                text += `${f.type}\t${f.identifier}\t${f.amount}\t${f.error}\n`;
+            });
+            copyToClipboard(text, '✅ 失败列表已复制', '❌ 失败列表复制失败');
+        });
+
+        // -------------------- 清除日志 --------------------
+        clearLogBtn.addEventListener('click', function() {
+            document.getElementById('log').innerHTML = '';
+        });
+
+        // -------------------- 复制查询结果 --------------------
+        document.getElementById('copyQueryResultBtn').addEventListener('click', function() {
+            const table = document.querySelector('#queryResultTable table');
+            if (!table) { log('没有可复制的查询结果'); return; }
+            let text = '';
+            const rows = table.querySelectorAll('tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('th, td');
+                const line = Array.from(cells).map(c => c.innerText).join('\t');
+                text += line + '\n';
+            });
+            copyToClipboard(text, '✅ 查询结果已复制', '❌ 查询结果复制失败');
+        });
+
+        function disableInputs(disabled) {
+            const inputs = document.querySelectorAll('input, textarea, select, button');
+            inputs.forEach(el => {
+                if (el !== startBtn && el !== pauseBtn && el !== resumeBtn && el !== clearLogBtn && !el.classList.contains('small-btn')) {
+                    el.disabled = disabled;
+                }
+            });
+        }
+
+        function resetUI() {
+            isRunning = false;
+            isPaused = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            resumeBtn.disabled = true;
+            disableInputs(false);
+        }
+
+        pauseBtn.addEventListener('click', function() {
+            if (isRunning && !isPaused) {
+                isPaused = true;
+                pauseBtn.disabled = true;
+                resumeBtn.disabled = false;
+                log('⏸️ 用户暂停...');
+            }
+        });
+
+        resumeBtn.addEventListener('click', function() {
+            if (isRunning && isPaused) {
+                isPaused = false;
+                pauseBtn.disabled = false;
+                resumeBtn.disabled = true;
+                log('▶️ 继续执行...');
+                if (modeSelect.value === 'collect') processCollect();
+                else if (modeSelect.value === 'transfer') processTransfer();
+            }
         });
     </script>
 </body>
